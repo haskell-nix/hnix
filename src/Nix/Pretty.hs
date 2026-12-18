@@ -211,7 +211,14 @@ prettySelector :: NAttrPath (NixDoc ann) -> Doc ann
 prettySelector = hcat . punctuate "." . fmap prettyKeyName . NE.toList
 
 prettyAtom :: NAtom -> NixDoc ann
-prettyAtom = simpleExpr . pretty . atomText
+prettyAtom = \case
+    NInt i -> show i `negatedWhen` i < 0
+    NFloat f -> show f `negatedWhen` f < 0 || isNegativeZero f
+    atom -> simpleExpr $ pretty $ atomText atom
+  where
+    infix 1 `negatedWhen`
+    negatedWhen a True = mkNixDoc (getOpDef NNeg) $ pretty @Text a
+    negatedWhen a False = simpleExpr $ pretty @Text a
 
 prettyNix :: NExpr -> Doc ann
 prettyNix = getDoc . foldFix exprFNixDoc

@@ -108,8 +108,9 @@ genParams =
 genAtom :: Gen NAtom
 genAtom =
     Gen.choice
-        [ NInt <$> Gen.integral (Range.linear 0 1000)
-        , NFloat <$> Gen.float (Range.linearFrac 0.0 1000.0)
+        [ NInt <$> Gen.integral (Range.linearFrom 0 (-1000) 1000)
+        , NFloat <$> Gen.float (Range.linearFracFrom 0 (-1000) 1000)
+        , NFloat . fromIntegral <$> Gen.integral @_ @Int (Range.linearFrom 0 (-1000) 1000)
         , NBool <$> Gen.bool
         , pure NNull
         ]
@@ -189,7 +190,7 @@ normalize = foldFix $ \case
         | n < 0 ->
             mkNeg $ mkInt $ negate n
     NConstant (NFloat n)
-        | n < 0 ->
+        | n < 0 || isNegativeZero n ->
             mkNeg $ mkFloat $ negate n
     NSet recur binds ->
         mkSet recur $ normBinding <$> binds
