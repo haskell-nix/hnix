@@ -49,6 +49,16 @@ case_paths =
             (mkPath False "./test.nix")
             "./test.nix"
 
+case_numbers :: Assertion
+case_numbers =
+    do
+        assertPretty (mkList [mkInt (-1), mkFloat (-1.5)]) "[ (-1) (-1.5) ]"
+        assertPretty (mkApp (mkSym "f") (mkInt (-1))) "f (-1)"
+        assertPretty (mkNeg (mkInt (-1))) "--1"
+        assertPretty (mkFloat 1) "1.0"
+        assertPretty (mkFloat 1.0e30) "1.0e30"
+        assertPretty (mkList $ one $ mkFloat (-0.0)) "[ (-0.0) ]"
+
 tests :: TestTree
 tests = $testGroupGenerator
 

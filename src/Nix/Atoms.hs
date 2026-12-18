@@ -67,7 +67,7 @@ atomText (NFloat f) = showNixFloat f
     showNixFloat x =
         bool
             (show x)
-            (show (truncate x :: Int))
+            (show (truncate x :: Integer))
             (x `mod'` 1 == 0)
 atomText (NBool b) = if b then "true" else "false"
 atomText NNull = "null"
